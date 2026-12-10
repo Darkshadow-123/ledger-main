@@ -3,8 +3,8 @@ export type ModelValue =
   | 'gpt-oss-120b'
   | 'qwen3.8-27b'
   | 'gemini-3.5-flash-lite'
-  | 'gemini-3.8-flash'
-  | 'gemini-3.6-flash'
+  | 'gemini-3.1-flash-lite'
+  | 'gemini-4-hydrogen'
   | 'gpt-4o-mini'
   | 'gpt-4o'
   | 'gpt-3.5-turbo'
@@ -52,18 +52,18 @@ export const MODELS: readonly ModelItem[] = [
     disabled: false,
   },
   {
-    value: 'gemini-3.8-flash',
-    label: 'Gemini 3.8 Flash',
+    value: 'gemini-3.1-flash-lite',
+    label: 'Gemini 3.1 Flash-Lite',
     provider: 'Gemini',
-    description: 'Most capable',
+    description: 'Lightweight',
     free: true,
     disabled: false,
   },
   {
-    value: 'gemini-3.6-flash',
-    label: 'Gemini 3.6 Flash',
+    value: 'gemini-4-hydrogen',
+    label: 'Gemini 4 Hydrogen',
     provider: 'Gemini',
-    description: 'Balanced',
+    description: 'Fast & smart',
     free: true,
     disabled: false,
   },
@@ -97,6 +97,8 @@ const LEGACY_MODEL_LABELS: Record<string, string> = {
   'llama-3.1-8b': 'Llama 3.1 8B',
   'llama-3.3-70b': 'Llama 3.3 70B',
   'mixtral-8x7b': 'Mixtral 8x7B',
+  'gemini-3.6-flash': 'Gemini 3.6 Flash',
+  'gemini-3.8-flash': 'Gemini 3.8 Flash',
 }
 
 const MODEL_LABEL: Record<string, string> = {

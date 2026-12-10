@@ -67,6 +67,7 @@ export async function callOpenAI(
       {
         model: providerModelId,
         messages,
+        ...(provider === 'gemini' ? { reasoning_effort: 'low' as const } : {}),
       },
       {
         headers: requestId

@@ -47,17 +47,17 @@ const MODEL_PRICING = {
     inputPer1kTokens: '0.0003',
     outputPer1kTokens: '0.0025',
   },
-  'gemini-3.8-flash': {
+  'gemini-3.1-flash-lite': {
     provider: 'gemini' as const,
-    providerModelId: 'gemini-3.8-flash',
-    inputPer1kTokens: '0.00075',
-    outputPer1kTokens: '0.00375',
+    providerModelId: 'gemini-3.1-flash-lite',
+    inputPer1kTokens: '0.00025',
+    outputPer1kTokens: '0.0015',
   },
-  'gemini-3.6-flash': {
+  'gemini-4-hydrogen': {
     provider: 'gemini' as const,
-    providerModelId: 'gemini-3.6-flash',
-    inputPer1kTokens: '0.00075',
-    outputPer1kTokens: '0.00375',
+    providerModelId: 'gemini-4-hydrogen',
+    inputPer1kTokens: '0.0015',
+    outputPer1kTokens: '0.0075',
   },
 } as const
 
