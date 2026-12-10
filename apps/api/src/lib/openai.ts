@@ -42,6 +42,19 @@ export async function callOpenAI(
 ): Promise<OpenAIResponse> {
   let provider: 'openai' | 'groq' | 'gemini' | undefined
   let providerModelId: string | undefined
+  let lastRawErrorBody: string | undefined
+
+  const loggingFetch: typeof fetch = async (input, init) => {
+    const response = await fetch(input, init)
+    if (!response.ok) {
+      try {
+        lastRawErrorBody = await response.clone().text()
+      } catch {
+        // Ignore clone/read errors so SDK error handling proceeds normally
+      }
+    }
+    return response
+  }
 
   try {
     provider = getProviderForModel(model as any)
@@ -61,6 +74,7 @@ export async function callOpenAI(
       baseURL: config.baseURL,
       timeout: REQUEST_TIMEOUT_MS,
       maxRetries: MAX_RETRIES,
+      fetch: loggingFetch,
     })
 
     const response = await client.chat.completions.create(
@@ -110,6 +124,7 @@ export async function callOpenAI(
       status: error?.status,
       message: error?.message,
       response: error?.response?.data,
+      rawBody: lastRawErrorBody,
       cause: error,
     })
 

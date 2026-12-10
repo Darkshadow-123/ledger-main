@@ -2,6 +2,7 @@ export type ModelValue =
   | 'gpt-oss-20b'
   | 'gpt-oss-120b'
   | 'qwen3.8-27b'
+  | 'allam-2-7b'
   | 'gemini-3.5-flash-lite'
   | 'gemini-3.1-flash-lite'
   | 'gemini-4-hydrogen'
@@ -40,6 +41,14 @@ export const MODELS: readonly ModelItem[] = [
     label: 'Qwen 3.8 27B',
     provider: 'Groq',
     description: 'Balanced',
+    free: true,
+    disabled: false,
+  },
+  {
+    value: 'allam-2-7b',
+    label: 'ALLaM 2 7B',
+    provider: 'Groq',
+    description: 'High daily limit',
     free: true,
     disabled: false,
   },

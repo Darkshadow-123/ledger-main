@@ -41,6 +41,12 @@ const MODEL_PRICING = {
     inputPer1kTokens: '0.0008',
     outputPer1kTokens: '0.004',
   },
+  'allam-2-7b': {
+    provider: 'groq' as const,
+    providerModelId: 'allam-2-7b',
+    inputPer1kTokens: '0.00005',
+    outputPer1kTokens: '0.0001',
+  },
   'gemini-3.5-flash-lite': {
     provider: 'gemini' as const,
     providerModelId: 'gemini-3.5-flash-lite',
