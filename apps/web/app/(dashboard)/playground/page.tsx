@@ -15,7 +15,7 @@ const fadeUp = {
   visible: (i: number) => ({
     opacity: 1,
     y: 0,
-    transition: { delay: i * 0.08, duration: 0.4, ease: [0.25, 0.4, 0.25, 1] }
+    transition: { delay: i * 0.08, duration: 0.4, ease: [0.25, 0.4, 0.25, 1] as const }
   })
 }
 
@@ -165,10 +165,10 @@ const BillingCard = ({ snapshot, isFree }: { snapshot: BillingSnapshot; isFree: 
     <p className="text-xs font-medium text-foreground">Billing snapshot</p>
     <div className="space-y-2">
       {[
-        { label: 'Model',             value: <ModelBadge model={snapshot.model} /> },
-        { label: 'Prompt tokens',     value: snapshot.promptTokens.toLocaleString() },
+        { label: 'Model', value: <ModelBadge model={snapshot.model} /> },
+        { label: 'Prompt tokens', value: snapshot.promptTokens.toLocaleString() },
         { label: 'Completion tokens', value: snapshot.completionTokens.toLocaleString() },
-        { label: 'Total tokens',      value: snapshot.totalTokens.toLocaleString() },
+        { label: 'Total tokens', value: snapshot.totalTokens.toLocaleString() },
       ].map(({ label, value }) => (
         <div key={label} className="flex items-center justify-between">
           <span className="text-xs text-muted-foreground">{label}</span>
@@ -222,7 +222,7 @@ const SpendMeter = ({
       </div>
       <div className="space-y-3">
         {[
-          { label: 'Daily',   data: summary.daily },
+          { label: 'Daily', data: summary.daily },
           { label: 'Monthly', data: summary.monthly },
         ].map(({ label, data }) => (
           <div key={label}>
@@ -237,10 +237,9 @@ const SpendMeter = ({
                 initial={{ width: 0 }}
                 animate={{ width: `${Math.min(data.percentage, 100)}%` }}
                 transition={{ duration: 0.8, ease: 'easeOut' }}
-                className={`h-full rounded-full ${
-                  data.percentage >= 100 ? 'bg-destructive' :
+                className={`h-full rounded-full ${data.percentage >= 100 ? 'bg-destructive' :
                   data.isApproachingLimit ? 'bg-amber-400' : 'bg-primary'
-                }`}
+                  }`}
               />
             </div>
           </div>
@@ -260,17 +259,17 @@ export default function PlaygroundPage() {
   const { getToken } = useAuth()
   const { data: summary } = useSummary()
 
-  const [prompt, setPrompt]             = useState('')
-  const [model, setModel]               = useState<Model>('gpt-4o-mini')
-  const [state, setState]               = useState<RequestState>('idle')
-  const [response, setResponse]         = useState<string | null>(null)
-  const [billing, setBilling]           = useState<BillingSnapshot | null>(null)
+  const [prompt, setPrompt] = useState('')
+  const [model, setModel] = useState<Model>('gpt-oss-20b')
+  const [state, setState] = useState<RequestState>('idle')
+  const [response, setResponse] = useState<string | null>(null)
+  const [billing, setBilling] = useState<BillingSnapshot | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
-  const [history, setHistory]           = useState<BillingSnapshot[]>([])
+  const [history, setHistory] = useState<BillingSnapshot[]>([])
 
   const selectedModel = MODELS.find(m => m.value === model)
-  const isFreeModel   = selectedModel?.free ?? false
-  const queryClient   = useQueryClient()
+  const isFreeModel = selectedModel?.free ?? false
+  const queryClient = useQueryClient()
 
   const handleSend = async () => {
     if (!prompt.trim() || state === 'loading') return
@@ -287,13 +286,13 @@ export default function PlaygroundPage() {
         { headers: { Authorization: `Bearer ${token}` } }
       )
       const snapshot: BillingSnapshot = {
-        model:            data.data.model,
-        promptTokens:     data.data.usage.promptTokens,
+        model: data.data.model,
+        promptTokens: data.data.usage.promptTokens,
         completionTokens: data.data.usage.completionTokens,
-        totalTokens:      data.data.usage.totalTokens,
-        costUSD:          data.data.costUSD,
-        requestId:        data.requestId,
-        timestamp:        new Date()
+        totalTokens: data.data.usage.totalTokens,
+        costUSD: data.data.costUSD,
+        requestId: data.requestId,
+        timestamp: new Date()
       }
       setResponse(data.data.content)
       setBilling(snapshot)
@@ -339,18 +338,16 @@ export default function PlaygroundPage() {
                   key={m.value}
                   onClick={() => !m.disabled && setModel(m.value as Model)}
                   disabled={m.disabled}
-                  className={`group relative min-w-[148px] rounded-xl border px-3 py-2 text-left transition-all duration-200 ${
-                    m.disabled
-                      ? 'border-border opacity-50 cursor-not-allowed'
-                      : model === m.value
+                  className={`group relative min-w-[148px] rounded-xl border px-3 py-2 text-left transition-all duration-200 ${m.disabled
+                    ? 'border-border opacity-50 cursor-not-allowed'
+                    : model === m.value
                       ? 'border-primary bg-primary/10 shadow-[0_0_0_1px_rgba(99,102,241,0.12)]'
                       : 'border-border hover:border-primary/30 hover:bg-primary/5'
-                  }`}
+                    }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className={`text-[10px] font-medium uppercase tracking-[0.14em] ${
-                      m.disabled ? 'text-muted-foreground' : 'text-primary/80'
-                    }`}>
+                    <span className={`text-[10px] font-medium uppercase tracking-[0.14em] ${m.disabled ? 'text-muted-foreground' : 'text-primary/80'
+                      }`}>
                       {m.provider}
                     </span>
                     {m.disabled ? (
@@ -432,13 +429,11 @@ export default function PlaygroundPage() {
             <motion.div
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              className={`rounded-lg border p-4 ${
-                state === 'blocked' ? 'border-destructive/40 bg-destructive/5' : 'border-border bg-card'
-              }`}
+              className={`rounded-lg border p-4 ${state === 'blocked' ? 'border-destructive/40 bg-destructive/5' : 'border-border bg-card'
+                }`}
             >
-              <p className={`text-xs font-medium mb-1 ${
-                state === 'blocked' ? 'text-destructive' : 'text-foreground'
-              }`}>
+              <p className={`text-xs font-medium mb-1 ${state === 'blocked' ? 'text-destructive' : 'text-foreground'
+                }`}>
                 {state === 'blocked' ? '402 — Limit exceeded' : 'Error'}
               </p>
               <p className="text-xs text-muted-foreground">{errorMessage}</p>

@@ -13,7 +13,7 @@ const fadeUp = {
   visible: (i: number) => ({
     opacity: 1,
     y: 0,
-    transition: { delay: i * 0.08, duration: 0.4, ease: [0.25, 0.4, 0.25, 1] }
+    transition: { delay: i * 0.08, duration: 0.4, ease: [0.25, 0.4, 0.25, 1] as const }
   })
 }
 
@@ -27,19 +27,19 @@ type Alert = {
 }
 
 const alertLabel: Record<string, string> = {
-  DAILY_LIMIT_80:    'Daily spend at 80%',
-  DAILY_LIMIT_100:   'Daily limit reached',
-  MONTHLY_LIMIT_80:  'Monthly spend at 80%',
+  DAILY_LIMIT_80: 'Daily spend at 80%',
+  DAILY_LIMIT_100: 'Daily limit reached',
+  MONTHLY_LIMIT_80: 'Monthly spend at 80%',
   MONTHLY_LIMIT_100: 'Monthly limit reached',
-  ANOMALY:           'Spending anomaly detected',
+  ANOMALY: 'Spending anomaly detected',
 }
 
 const useAlerts = () => {
   const { isSignedIn, getToken } = useAuth()
   return useQuery<{ alerts: Alert[] }>({
     queryKey: ['alerts'],
-    enabled:  !!isSignedIn,
-    queryFn:  async () => {
+    enabled: !!isSignedIn,
+    queryFn: async () => {
       const token = await getToken()
       const { data } = await api.get('/alerts', { headers: { Authorization: `Bearer ${token}` } })
       return data
@@ -51,8 +51,8 @@ const useLimitsData = () => {
   const { isSignedIn, getToken } = useAuth()
   return useQuery<LimitsResponse>({
     queryKey: ['limits'],
-    enabled:  !!isSignedIn,
-    queryFn:  async () => {
+    enabled: !!isSignedIn,
+    queryFn: async () => {
       const token = await getToken()
       const { data } = await api.get('/limits', { headers: { Authorization: `Bearer ${token}` } })
       return data
@@ -67,15 +67,15 @@ export default function SettingsPage() {
   const { data: limits, isLoading: limitsLoading } = useLimitsData()
   const { data: alertsData, isLoading: alertsLoading } = useAlerts()
 
-  const [dailyLimit,   setDailyLimit]   = useState('')
+  const [dailyLimit, setDailyLimit] = useState('')
   const [monthlyLimit, setMonthlyLimit] = useState('')
-  const [editing,      setEditing]      = useState(false)
+  const [editing, setEditing] = useState(false)
 
   const updateLimits = useMutation({
     mutationFn: async () => {
       const token = await getToken()
       const body: Record<string, string> = {}
-      if (dailyLimit)   body.dailyLimitUSD   = dailyLimit
+      if (dailyLimit) body.dailyLimitUSD = dailyLimit
       if (monthlyLimit) body.monthlyLimitUSD = monthlyLimit
       await api.patch('/limits', body, { headers: { Authorization: `Bearer ${token}` } })
     },
@@ -151,7 +151,7 @@ export default function SettingsPage() {
             ) : editing ? (
               <div className="space-y-3">
                 {[
-                  { label: 'Daily limit (USD)',   value: dailyLimit,   onChange: setDailyLimit,   placeholder: '5.00' },
+                  { label: 'Daily limit (USD)', value: dailyLimit, onChange: setDailyLimit, placeholder: '5.00' },
                   { label: 'Monthly limit (USD)', value: monthlyLimit, onChange: setMonthlyLimit, placeholder: '50.00' },
                 ].map(({ label, value, onChange, placeholder }) => (
                   <div key={label}>
@@ -186,7 +186,7 @@ export default function SettingsPage() {
             ) : limits ? (
               <div className="space-y-1">
                 {[
-                  { label: 'Daily limit',   value: `$${parseFloat(limits.daily.limit).toFixed(2)}` },
+                  { label: 'Daily limit', value: `$${parseFloat(limits.daily.limit).toFixed(2)}` },
                   { label: 'Monthly limit', value: `$${parseFloat(limits.monthly.limit).toFixed(2)}` },
                 ].map(({ label, value }, i) => (
                   <div key={label}>
@@ -228,9 +228,8 @@ export default function SettingsPage() {
               alertsData.alerts.map(alert => (
                 <div key={alert.id} className="flex items-center justify-between px-5 py-3">
                   <div className="flex items-center gap-3">
-                    <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${
-                      alert.triggered ? 'bg-destructive' : 'bg-muted-foreground'
-                    }`} />
+                    <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${alert.triggered ? 'bg-destructive' : 'bg-muted-foreground'
+                      }`} />
                     <div>
                       <p className="text-sm text-foreground">{alertLabel[alert.type] ?? alert.type}</p>
                       {alert.triggeredAt && (

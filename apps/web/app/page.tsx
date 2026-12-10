@@ -8,36 +8,33 @@ import { useEffect, useState } from 'react'
 const features = [
   {
     label: 'Block on limit',
-    desc:  '402 returned instantly. No AI call made. Money saved before it\'s spent.',
-    icon:  '⛔',
-    stat:  '<1ms block latency'
+    desc: '402 returned instantly. No AI call made. Money saved before it\'s spent.',
+    stat: '<1ms block latency'
   },
   {
     label: 'Live spend counter',
-    desc:  'Cost appears the same second the model responds. WebSocket push, zero polling.',
-    icon:  '⚡',
-    stat:  'Real-time via WebSocket'
+    desc: 'Cost appears the same second the model responds. WebSocket push, zero polling.',
+    stat: 'Real-time via WebSocket'
   },
   {
     label: 'Instant alerts',
-    desc:  'Push notification at 80% spend — not an email 5 minutes later.',
-    icon:  '🔔',
-    stat:  'Fires before damage is done'
+    desc: 'Push notification at 80% spend — not an email 5 minutes later.',
+    stat: 'Fires before damage is done'
   },
 ]
 
 const stats = [
-  { value: '<1ms',  label: 'Block latency' },
+  { value: '<1ms', label: 'Block latency' },
   { value: '99.9%', label: 'Uptime SLA' },
-  { value: '1M+',   label: 'Requests tracked' },
+  { value: '1M+', label: 'Requests tracked' },
 ]
 
 const mockEvents = [
-  { model: 'gpt-4o-mini',   tokens: '1,247', cost: '$0.000187', time: '0.3s', status: 'allowed' },
-  { model: 'llama-3.1-8b',  tokens: '3,891', cost: '$0.000389', time: '0.4s', status: 'allowed' },
-  { model: 'gpt-4o',        tokens: '892',   cost: '$0.008920', time: '1.1s', status: 'allowed' },
-  { model: 'gpt-4o-mini',   tokens: '2,103', cost: '$0.000315', time: '0.3s', status: 'blocked' },
-  { model: 'mixtral-8x7b',  tokens: '1,567', cost: '$0.000234', time: '0.5s', status: 'allowed' },
+  { model: 'gpt-4o-mini', tokens: '1,247', cost: '$0.000187', time: '0.3s', status: 'allowed' },
+  { model: 'gpt-oss-20b', tokens: '3,891', cost: '$0.000389', time: '0.4s', status: 'allowed' },
+  { model: 'gpt-4o', tokens: '892', cost: '$0.008920', time: '1.1s', status: 'allowed' },
+  { model: 'gpt-4o-mini', tokens: '2,103', cost: '$0.000315', time: '0.3s', status: 'blocked' },
+  { model: 'qwen3.8-27b', tokens: '1,567', cost: '$0.000234', time: '0.5s', status: 'allowed' },
 ]
 
 const rotatingWords = [
@@ -49,11 +46,11 @@ const rotatingWords = [
 ]
 
 const fadeUp = {
-  hidden:   { opacity: 0, y: 20 },
-  visible:  (i: number) => ({
+  hidden: { opacity: 0, y: 20 },
+  visible: (i: number) => ({
     opacity: 1,
     y: 0,
-    transition: { delay: i * 0.1, duration: 0.5, ease: [0.25, 0.4, 0.25, 1] }
+    transition: { delay: i * 0.1, duration: 0.5, ease: [0.25, 0.4, 0.25, 1] as const }
   })
 }
 
@@ -73,8 +70,8 @@ const RotatingWord = () => {
         <motion.span
           key={index}
           initial={{ y: '100%', opacity: 0 }}
-          animate={{ y: '0%',   opacity: 1 }}
-          exit={{    y: '-100%', opacity: 0 }}
+          animate={{ y: '0%', opacity: 1 }}
+          exit={{ y: '-100%', opacity: 0 }}
           transition={{ duration: 0.4, ease: [0.25, 0.4, 0.25, 1] }}
           className="block text-transparent bg-clip-text bg-gradient-to-r from-primary to-indigo-400"
         >
@@ -239,9 +236,8 @@ export default function Home() {
                 className="flex items-center justify-between px-4 py-2.5 hover:bg-accent/20 transition-colors group"
               >
                 <div className="flex items-center gap-3">
-                  <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${
-                    event.status === 'allowed' ? 'bg-green-400' : 'bg-destructive'
-                  }`} />
+                  <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${event.status === 'allowed' ? 'bg-green-400' : 'bg-destructive'
+                    }`} />
                   <span className="text-xs font-mono bg-primary/10 text-primary px-2 py-0.5 rounded border border-primary/20">
                     {event.model}
                   </span>
@@ -252,11 +248,10 @@ export default function Home() {
                 <div className="flex items-center gap-4">
                   <span className="text-xs font-mono text-foreground">{event.cost}</span>
                   <span className="text-xs text-muted-foreground">{event.time}</span>
-                  <span className={`text-xs font-mono px-1.5 py-0.5 rounded font-medium ${
-                    event.status === 'allowed'
-                      ? 'text-green-400 bg-green-400/10 border border-green-400/20'
-                      : 'text-red-400 bg-red-400/10 border border-red-400/20'
-                  }`}>
+                  <span className={`text-xs font-mono px-1.5 py-0.5 rounded font-medium ${event.status === 'allowed'
+                    ? 'text-green-400 bg-green-400/10 border border-green-400/20'
+                    : 'text-red-400 bg-red-400/10 border border-red-400/20'
+                    }`}>
                     {event.status === 'allowed' ? '200' : '402'}
                   </span>
                 </div>
@@ -305,7 +300,6 @@ export default function Home() {
               className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary to-transparent origin-left"
             />
             <div className="flex items-start gap-3">
-              <span className="text-lg mt-0.5">{f.icon}</span>
               <div>
                 <p className="text-sm font-medium text-foreground mb-1">{f.label}</p>
                 <p className="text-xs text-muted-foreground leading-relaxed mb-2">{f.desc}</p>

@@ -12,7 +12,7 @@ const fadeUp = {
   visible: (i: number) => ({
     opacity: 1,
     y: 0,
-    transition: { delay: i * 0.08, duration: 0.4, ease: [0.25, 0.4, 0.25, 1] }
+    transition: { delay: i * 0.08, duration: 0.4, ease: [0.25, 0.4, 0.25, 1] as const }
   })
 }
 
@@ -35,10 +35,9 @@ const SpendCard = ({
   >
     <div className="flex items-center justify-between mb-3">
       <p className="text-xs text-muted-foreground">{label}</p>
-      <span className={`text-xs font-mono ${
-        percentage >= 100 ? 'text-destructive' :
-        isApproaching ? 'text-amber-400' : 'text-muted-foreground'
-      }`}>
+      <span className={`text-xs font-mono ${percentage >= 100 ? 'text-destructive' :
+          isApproaching ? 'text-amber-400' : 'text-muted-foreground'
+        }`}>
         {percentage.toFixed(1)}%
       </span>
     </div>
@@ -50,10 +49,9 @@ const SpendCard = ({
         initial={{ width: 0 }}
         animate={{ width: `${Math.min(percentage, 100)}%` }}
         transition={{ delay: 0.4 + index * 0.1, duration: 0.8, ease: 'easeOut' }}
-        className={`h-full rounded-full ${
-          percentage >= 100 ? 'bg-destructive' :
-          isApproaching ? 'bg-amber-400' : 'bg-primary'
-        }`}
+        className={`h-full rounded-full ${percentage >= 100 ? 'bg-destructive' :
+            isApproaching ? 'bg-amber-400' : 'bg-primary'
+          }`}
       />
     </div>
     <p className="text-xs text-muted-foreground mt-2">
@@ -104,7 +102,7 @@ export default function DashboardPage() {
           </>
         ) : summary ? (
           <>
-            <SpendCard index={1} label="Daily spend"   spent={summary.daily.currentSpend}   limit={summary.daily.limit}   percentage={summary.daily.percentage}   isApproaching={summary.daily.isApproachingLimit} />
+            <SpendCard index={1} label="Daily spend" spent={summary.daily.currentSpend} limit={summary.daily.limit} percentage={summary.daily.percentage} isApproaching={summary.daily.isApproachingLimit} />
             <SpendCard index={2} label="Monthly spend" spent={summary.monthly.currentSpend} limit={summary.monthly.limit} percentage={summary.monthly.percentage} isApproaching={summary.monthly.isApproachingLimit} />
           </>
         ) : null}
@@ -119,9 +117,9 @@ export default function DashboardPage() {
           </>
         ) : summary ? (
           <>
-            <StatCard index={3} label="Requests today"       value={summary.daily.requests} />
-            <StatCard index={4} label="Tokens today"         value={summary.daily.totalTokens.toLocaleString()} />
-            <StatCard index={5} label="Requests this month"  value={summary.monthly.requests} />
+            <StatCard index={3} label="Requests today" value={summary.daily.requests} />
+            <StatCard index={4} label="Tokens today" value={summary.daily.totalTokens.toLocaleString()} />
+            <StatCard index={5} label="Requests this month" value={summary.monthly.requests} />
           </>
         ) : null}
       </div>

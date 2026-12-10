@@ -5,72 +5,72 @@ const TOKENS_PER_UNIT = 1000
 
 const MODEL_PRICING = {
   'gpt-4o-mini': {
-    provider:          'openai' as const,
-    providerModelId:   'gpt-4o-mini',
-    inputPer1kTokens:  '0.00000015',
+    provider: 'openai' as const,
+    providerModelId: 'gpt-4o-mini',
+    inputPer1kTokens: '0.00000015',
     outputPer1kTokens: '0.0000006',
   },
   'gpt-4o': {
-    provider:          'openai' as const,
-    providerModelId:   'gpt-4o',
-    inputPer1kTokens:  '0.000005',
+    provider: 'openai' as const,
+    providerModelId: 'gpt-4o',
+    inputPer1kTokens: '0.000005',
     outputPer1kTokens: '0.000015',
   },
   'gpt-3.5-turbo': {
-    provider:          'openai' as const,
-    providerModelId:   'gpt-3.5-turbo',
-    inputPer1kTokens:  '0.0000005',
+    provider: 'openai' as const,
+    providerModelId: 'gpt-3.5-turbo',
+    inputPer1kTokens: '0.0000005',
     outputPer1kTokens: '0.0000015',
   },
 
-  'llama-3.1-8b': {
-    provider:          'groq' as const,
-    providerModelId:   'llama-3.1-8b-instant',
-    inputPer1kTokens:  '0.00000015',
-    outputPer1kTokens: '0.0000006',
-  },
-  'llama-3.3-70b': {
-    provider:          'groq' as const,
-    providerModelId:   'llama-3.3-70b-versatile',
-    inputPer1kTokens:  '0.000005',
-    outputPer1kTokens: '0.000015',
-  },
-  'mixtral-8x7b': {
-    provider:          'groq' as const,
-    providerModelId:   'mixtral-8x7b-32768',
-    inputPer1kTokens:  '0.0000005',
-    outputPer1kTokens: '0.0000015',
-  },
-} as const
+    'gpt-oss-20b': {
+      provider: 'groq' as const,
+      providerModelId: 'openai/gpt-oss-20b',
+      inputPer1kTokens: '0.00017',
+      outputPer1kTokens: '0.00036',
+    },
+      'gpt-oss-120b': {
+        provider: 'groq' as const,
+        providerModelId: 'openai/gpt-oss-120b',
+        inputPer1kTokens: '0.00033',
+        outputPer1kTokens: '0.00071',
+      },
+        'qwen3.8-27b': {
+          provider: 'groq' as const,
+          providerModelId: 'qwen/qwen3.8-27b',
+          inputPer1kTokens: '0.0008',
+          outputPer1kTokens: '0.004',
+        },
+      } as const
 
 type SupportedModel = keyof typeof MODEL_PRICING
 
 export function calculateCost(
-  model:            SupportedModel,
-  promptTokens:     number,
-  completionTokens: number
-): Decimal {
-  if (!Number.isFinite(promptTokens) || promptTokens < 0) {
-    throw new AppError('Invalid prompt token count', 400, 'INVALID_PROMPT_TOKENS')
-  }
-  if (!Number.isFinite(completionTokens) || completionTokens < 0) {
-    throw new AppError('Invalid completion token count', 400, 'INVALID_COMPLETION_TOKENS')
-  }
+        model: SupportedModel,
+        promptTokens: number,
+        completionTokens: number
+      ): Decimal {
+        if (!Number.isFinite(promptTokens) || promptTokens < 0) {
+  throw new AppError('Invalid prompt token count', 400, 'INVALID_PROMPT_TOKENS')
+}
+if (!Number.isFinite(completionTokens) || completionTokens < 0) {
+  throw new AppError('Invalid completion token count', 400, 'INVALID_COMPLETION_TOKENS')
+}
 
-  const pricing = MODEL_PRICING[model]
-  if (!pricing) {
-    throw new AppError(`Model '${model}' is not supported`, 400, 'UNSUPPORTED_MODEL')
-  }
+const pricing = MODEL_PRICING[model]
+if (!pricing) {
+  throw new AppError(`Model '${model}' is not supported`, 400, 'UNSUPPORTED_MODEL')
+}
 
-  const inputCost = new Decimal(promptTokens)
-    .div(TOKENS_PER_UNIT)
-    .mul(new Decimal(pricing.inputPer1kTokens))
+const inputCost = new Decimal(promptTokens)
+  .div(TOKENS_PER_UNIT)
+  .mul(new Decimal(pricing.inputPer1kTokens))
 
-  const outputCost = new Decimal(completionTokens)
-    .div(TOKENS_PER_UNIT)
-    .mul(new Decimal(pricing.outputPer1kTokens))
+const outputCost = new Decimal(completionTokens)
+  .div(TOKENS_PER_UNIT)
+  .mul(new Decimal(pricing.outputPer1kTokens))
 
-  return inputCost.plus(outputCost)
+return inputCost.plus(outputCost)
 }
 
 export function getSupportedModels(): SupportedModel[] {
