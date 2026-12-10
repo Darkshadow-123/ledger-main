@@ -15,10 +15,11 @@ const envSchema = z.object({
   CLERK_WEBHOOK_SECRET: z.string().min(1),
   FRONTEND_URL: z.string().url().optional(),
   AI_PROVIDER: z
-    .enum(["openai", "groq"])
+    .enum(["openai", "groq", "gemini"])
     .default("openai"),
   OPENAI_API_KEY: z.string().optional(),
   GROQ_API_KEY: z.string().optional(),
+  GEMINI_API_KEY: z.string().optional(),
 });
 
 const parsed = envSchema.safeParse(process.env);
@@ -42,6 +43,14 @@ if (env.AI_PROVIDER === "openai" && !env.OPENAI_API_KEY) {
 if (env.AI_PROVIDER === "groq" && !env.GROQ_API_KEY) {
   console.error(
     "GROQ_API_KEY is required when AI_PROVIDER=groq"
+  );
+
+  process.exit(1);
+}
+
+if (env.AI_PROVIDER === "gemini" && !env.GEMINI_API_KEY) {
+  console.error(
+    "GEMINI_API_KEY is required when AI_PROVIDER=gemini"
   );
 
   process.exit(1);

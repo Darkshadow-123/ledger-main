@@ -23,54 +23,72 @@ const MODEL_PRICING = {
     outputPer1kTokens: '0.0000015',
   },
 
-    'gpt-oss-20b': {
-      provider: 'groq' as const,
-      providerModelId: 'openai/gpt-oss-20b',
-      inputPer1kTokens: '0.00017',
-      outputPer1kTokens: '0.00036',
-    },
-      'gpt-oss-120b': {
-        provider: 'groq' as const,
-        providerModelId: 'openai/gpt-oss-120b',
-        inputPer1kTokens: '0.00033',
-        outputPer1kTokens: '0.00071',
-      },
-        'qwen3.8-27b': {
-          provider: 'groq' as const,
-          providerModelId: 'qwen/qwen3.8-27b',
-          inputPer1kTokens: '0.0008',
-          outputPer1kTokens: '0.004',
-        },
-      } as const
+  'gpt-oss-20b': {
+    provider: 'groq' as const,
+    providerModelId: 'openai/gpt-oss-20b',
+    inputPer1kTokens: '0.00017',
+    outputPer1kTokens: '0.00036',
+  },
+  'gpt-oss-120b': {
+    provider: 'groq' as const,
+    providerModelId: 'openai/gpt-oss-120b',
+    inputPer1kTokens: '0.00033',
+    outputPer1kTokens: '0.00071',
+  },
+  'qwen3.8-27b': {
+    provider: 'groq' as const,
+    providerModelId: 'qwen/qwen3.8-27b',
+    inputPer1kTokens: '0.0008',
+    outputPer1kTokens: '0.004',
+  },
+  'gemini-3.5-flash-lite': {
+    provider: 'gemini' as const,
+    providerModelId: 'gemini-3.5-flash-lite',
+    inputPer1kTokens: '0.0003',
+    outputPer1kTokens: '0.0025',
+  },
+  'gemini-3.8-flash': {
+    provider: 'gemini' as const,
+    providerModelId: 'gemini-3.8-flash',
+    inputPer1kTokens: '0.00075',
+    outputPer1kTokens: '0.00375',
+  },
+  'gemini-3.6-flash': {
+    provider: 'gemini' as const,
+    providerModelId: 'gemini-3.6-flash',
+    inputPer1kTokens: '0.00075',
+    outputPer1kTokens: '0.00375',
+  },
+} as const
 
 type SupportedModel = keyof typeof MODEL_PRICING
 
 export function calculateCost(
-        model: SupportedModel,
-        promptTokens: number,
-        completionTokens: number
-      ): Decimal {
-        if (!Number.isFinite(promptTokens) || promptTokens < 0) {
-  throw new AppError('Invalid prompt token count', 400, 'INVALID_PROMPT_TOKENS')
-}
-if (!Number.isFinite(completionTokens) || completionTokens < 0) {
-  throw new AppError('Invalid completion token count', 400, 'INVALID_COMPLETION_TOKENS')
-}
+  model: SupportedModel,
+  promptTokens: number,
+  completionTokens: number
+): Decimal {
+  if (!Number.isFinite(promptTokens) || promptTokens < 0) {
+    throw new AppError('Invalid prompt token count', 400, 'INVALID_PROMPT_TOKENS')
+  }
+  if (!Number.isFinite(completionTokens) || completionTokens < 0) {
+    throw new AppError('Invalid completion token count', 400, 'INVALID_COMPLETION_TOKENS')
+  }
 
-const pricing = MODEL_PRICING[model]
-if (!pricing) {
-  throw new AppError(`Model '${model}' is not supported`, 400, 'UNSUPPORTED_MODEL')
-}
+  const pricing = MODEL_PRICING[model]
+  if (!pricing) {
+    throw new AppError(`Model '${model}' is not supported`, 400, 'UNSUPPORTED_MODEL')
+  }
 
-const inputCost = new Decimal(promptTokens)
-  .div(TOKENS_PER_UNIT)
-  .mul(new Decimal(pricing.inputPer1kTokens))
+  const inputCost = new Decimal(promptTokens)
+    .div(TOKENS_PER_UNIT)
+    .mul(new Decimal(pricing.inputPer1kTokens))
 
-const outputCost = new Decimal(completionTokens)
-  .div(TOKENS_PER_UNIT)
-  .mul(new Decimal(pricing.outputPer1kTokens))
+  const outputCost = new Decimal(completionTokens)
+    .div(TOKENS_PER_UNIT)
+    .mul(new Decimal(pricing.outputPer1kTokens))
 
-return inputCost.plus(outputCost)
+  return inputCost.plus(outputCost)
 }
 
 export function getSupportedModels(): SupportedModel[] {
@@ -85,10 +103,10 @@ export function getProviderModel(model: SupportedModel): string {
   return pricing.providerModelId
 }
 
-export function getProviderForModel(model: SupportedModel): 'openai' | 'groq' {
-  const pricing = MODEL_PRICING[model]
-  if (!pricing) {
-    throw new AppError(`Model '${model}' is not supported`, 400, 'UNSUPPORTED_MODEL')
+  export function getProviderForModel(model: SupportedModel): 'openai' | 'groq' | 'gemini' {
+    const pricing = MODEL_PRICING[model]
+    if (!pricing) {
+      throw new AppError(`Model '${model}' is not supported`, 400, 'UNSUPPORTED_MODEL')
+    }
+    return pricing.provider
   }
-  return pricing.provider
-}

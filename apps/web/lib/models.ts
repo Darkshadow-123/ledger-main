@@ -1,28 +1,24 @@
-export const MODELS = [
-  {
-    value: 'gpt-4o-mini',
-    label: 'GPT-4o mini',
-    provider: 'OpenAI',
-    description: 'Fast & cheap',
-    free: false,
-    disabled: false,
-  },
-  {
-    value: 'gpt-4o',
-    label: 'GPT-4o',
-    provider: 'OpenAI',
-    description: 'Most capable',
-    free: false,
-    disabled: false,
-  },
-  {
-    value: 'gpt-3.5-turbo',
-    label: 'GPT-3.5 Turbo',
-    provider: 'OpenAI',
-    description: 'Balanced',
-    free: false,
-    disabled: false,
-  },
+export type ModelValue =
+  | 'gpt-oss-20b'
+  | 'gpt-oss-120b'
+  | 'qwen3.8-27b'
+  | 'gemini-3.5-flash-lite'
+  | 'gemini-3.8-flash'
+  | 'gemini-3.6-flash'
+  | 'gpt-4o-mini'
+  | 'gpt-4o'
+  | 'gpt-3.5-turbo'
+
+export interface ModelItem {
+  readonly value: ModelValue
+  readonly label: string
+  readonly provider: string
+  readonly description: string
+  readonly free: boolean
+  readonly disabled: boolean
+}
+
+export const MODELS: readonly ModelItem[] = [
   {
     value: 'gpt-oss-20b',
     label: 'GPT OSS 20B',
@@ -47,9 +43,55 @@ export const MODELS = [
     free: true,
     disabled: false,
   },
-] as const
-
-export type ModelValue = typeof MODELS[number]['value']
+  {
+    value: 'gemini-3.5-flash-lite',
+    label: 'Gemini 3.5 Flash-Lite',
+    provider: 'Gemini',
+    description: 'High volume',
+    free: true,
+    disabled: false,
+  },
+  {
+    value: 'gemini-3.8-flash',
+    label: 'Gemini 3.8 Flash',
+    provider: 'Gemini',
+    description: 'Most capable',
+    free: true,
+    disabled: false,
+  },
+  {
+    value: 'gemini-3.6-flash',
+    label: 'Gemini 3.6 Flash',
+    provider: 'Gemini',
+    description: 'Balanced',
+    free: true,
+    disabled: false,
+  },
+  {
+    value: 'gpt-4o-mini',
+    label: 'GPT-4o mini',
+    provider: 'OpenAI',
+    description: 'Fast & cheap',
+    free: false,
+    disabled: true,
+  },
+  {
+    value: 'gpt-4o',
+    label: 'GPT-4o',
+    provider: 'OpenAI',
+    description: 'Most capable',
+    free: false,
+    disabled: true,
+  },
+  {
+    value: 'gpt-3.5-turbo',
+    label: 'GPT-3.5 Turbo',
+    provider: 'OpenAI',
+    description: 'Balanced',
+    free: false,
+    disabled: true,
+  },
+]
 
 const LEGACY_MODEL_LABELS: Record<string, string> = {
   'llama-3.1-8b': 'Llama 3.1 8B',
