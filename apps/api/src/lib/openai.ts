@@ -1,7 +1,10 @@
-import OpenAI from 'openai'
+import OpenAI, { APIConnectionTimeoutError } from 'openai'
 import { env } from '../config/env'
 import { AppError } from './AppError'
 import { getProviderModel, getProviderForModel } from './pricing'
+
+const REQUEST_TIMEOUT_MS = 30000
+const MAX_RETRIES = 1
 
 const providerConfig = {
   openai: {
@@ -37,9 +40,12 @@ export async function callOpenAI(
   messages: Message[],
   requestId?: string
 ): Promise<OpenAIResponse> {
-  try {
+  let provider: 'openai' | 'groq' | 'gemini' | undefined
+  let providerModelId: string | undefined
 
-    const provider = getProviderForModel(model as any)
+  try {
+    provider = getProviderForModel(model as any)
+    providerModelId = getProviderModel(model as any)
     const config = providerConfig[provider]
 
     if (!config.apiKey) {
@@ -53,12 +59,13 @@ export async function callOpenAI(
     const client = new OpenAI({
       apiKey: config.apiKey,
       baseURL: config.baseURL,
-      timeout: 10000,
+      timeout: REQUEST_TIMEOUT_MS,
+      maxRetries: MAX_RETRIES,
     })
 
     const response = await client.chat.completions.create(
       {
-        model: getProviderModel(model as any),
+        model: providerModelId,
         messages,
       },
       {
@@ -96,6 +103,9 @@ export async function callOpenAI(
     }
   } catch (error: any) {
     console.error('[AI Provider Error]', {
+      model,
+      provider,
+      providerModelId,
       status: error?.status,
       message: error?.message,
       response: error?.response?.data,
@@ -104,6 +114,9 @@ export async function callOpenAI(
 
     if (error instanceof AppError) throw error
 
+    if (error instanceof APIConnectionTimeoutError) {
+      throw new AppError('AI provider request timed out', 504, 'AI_TIMEOUT')
+    }
     if (error?.status === 429) {
       throw new AppError('AI provider rate limit exceeded', 429, 'AI_RATE_LIMIT')
     }
@@ -112,6 +125,9 @@ export async function callOpenAI(
     }
     if (error?.status === 400) {
       throw new AppError('Invalid AI provider request', 400, 'AI_BAD_REQUEST')
+    }
+    if (error?.status === 502 || error?.status === 503 || error?.status === 504) {
+      throw new AppError('AI provider is temporarily unavailable, please retry', 503, 'AI_UNAVAILABLE')
     }
 
     throw new AppError(
